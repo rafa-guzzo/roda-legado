@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mapa de Autoavaliação Sistêmica</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=Forum&family=Mulish:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: celular primeiro. Uma área por tela: a figura no alto, a pergunta e o teclado de notas embaixo, ao alcance do polegar.
+   A partir de 860 px a figura vai para a coluna da esquerda. No fim, a figura vira a roda da vida com o veredito. */
+:root {
+  /* Método LEGADO: Linho 60, Oliva 25, Raiz 10, Ouro 5 */
+  --bg: #EEE8DB;          /* Linho */
+  --surface: #F7F3EA;
+  --key: #E6DECB;
+  --ink: #33321F;         /* Raiz */
+  --muted: #5D5B43;       /* Oliva, 5,65:1 sobre Linho */
+  --line: #D3CBB6;
+  --soft: #DCCFB2;        /* Areia */
+  --brand: #5D5B43;       /* Oliva */
+  --on-brand: #EEE8DB;
+  --seed: #B89759;        /* Ouro, só em forma, nunca em texto sobre Linho */
+  --logo: #5D5B43;
+  --panel: #33321F;
+  --on-panel: #EEE8DB;
+  --panel-muted: #A5A38C; /* Sálvia */
+  --panel-soft: rgba(238, 232, 219, .1);
+  --word-gira: #BCC58C;
+  --word-trava: #E5A183;
+  --font-display: "Forum", "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-quote: "Cormorant Garamond", Georgia, serif;
+  --font-body: "Mulish", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
+  --r-card: 20px;
+  --r-key: 14px;
+  /* Nota 0 a 10: do tijolo ao verde, passando pelo ouro no 5 */
+  --g0: #9B3A2A; --g1: #A6452E; --g2: #AE5433; --g3: #B26439; --g4: #B47640; --g5: #B18848;
+  --g6: #9F8F4C; --g7: #888C4C; --g8: #6F844B; --g9: #5A7A48; --g10: #456C44;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #33321F; --surface: #3C3B27; --key: #45442E; --ink: #EEE8DB; --muted: #A5A38C; --line: #55543D;
+    --soft: #4A4932; --brand: #B89759; --on-brand: #33321F; --seed: #B89759; --logo: #EEE8DB;
+    --panel: #EEE8DB; --on-panel: #33321F; --panel-muted: #5D5B43; --panel-soft: rgba(51, 50, 31, .08);
+    --word-gira: #456C44; --word-trava: #9B3A2A;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #33321F; --surface: #3C3B27; --key: #45442E; --ink: #EEE8DB; --muted: #A5A38C; --line: #55543D;
+  --soft: #4A4932; --brand: #B89759; --on-brand: #33321F; --seed: #B89759; --logo: #EEE8DB;
+  --panel: #EEE8DB; --on-panel: #33321F; --panel-muted: #5D5B43; --panel-soft: rgba(51, 50, 31, .08);
+  --word-gira: #456C44; --word-trava: #9B3A2A;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 28px;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--seed); outline-offset: 2px; }
+
+.wrap { max-width: 1040px; margin: 0 auto; }
+
+/* Topo */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 12px 10px; }
+.logo { display: block; line-height: 0; }
+.logo svg { height: 38px; width: auto; display: block; }
+.lg-m { fill: var(--logo); }
+.lg-w { fill: var(--logo); stroke: var(--logo); }
+.lg-s { fill: var(--seed); }
+.top-right { display: flex; align-items: center; gap: 4px; }
+.count { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.back {
+  width: 44px; height: 44px; display: grid; place-items: center; border-radius: 99px;
+  border: 1px solid var(--line); background: transparent; cursor: pointer; padding: 0;
+}
+.back svg { width: 20px; height: 20px; }
+.back:hover { border-color: var(--muted); }
+.count strong { color: var(--ink); font-weight: 700; }
+
+/* Progresso: um traço por área, na cor da nota dada */
+.segs { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px; margin-bottom: 14px; }
+.segs i { height: 5px; border-radius: 3px; background: var(--line); transition: background .25s ease; }
+.segs i.now { background: var(--ink); }
+
+/* Abertura */
+.intro { display: grid; gap: 6px; margin-bottom: 6px; max-width: 40ch; }
+.intro h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(28px, 8vw, 46px); line-height: 1.05; margin: 0; text-wrap: balance; letter-spacing: .005em; }
+.intro p { margin: 0; color: var(--muted); font-size: 15px; }
+
+/* Etapa */
+.stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+.figure { display: grid; justify-items: center; gap: 2px; min-width: 0; }
+.figure svg { display: block; height: auto; max-width: 100%; width: min(62vw, 240px); width: min(62vw, 30svh, 260px); }
+body:not(.started) .figure svg { width: min(36vw, 150px); width: min(36vw, 19svh, 150px); }
+.fig-caption { margin: 0; color: var(--muted); font-family: var(--font-quote); font-style: italic; font-weight: 500; font-size: 17px; line-height: 1.25; text-align: center; max-width: 32ch; text-wrap: balance; }
+
+.q-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card);
+  padding: 16px 12px 18px; min-width: 0; display: grid; gap: 12px;
+}
+.pillar { display: grid; gap: 2px; padding-inline: 4px; }
+.pillar h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(32px, 9vw, 48px); line-height: 1; margin: 0; letter-spacing: .01em; }
+.pillar .hint { margin: 0; color: var(--muted); font-size: 15px; }
+.question { margin: 0; font-weight: 700; font-size: 16px; padding-inline: 4px; }
+
+/* Teclado de notas: 0 a 5 em cima, 6 a 10 embaixo, cada fileira ocupando a largura toda */
+.pad { display: grid; gap: 8px; }
+.pad .row { display: grid; gap: 6px; }
+.pad .row.lo { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.pad .row.hi { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.pad button {
+  position: relative; height: 52px; min-width: 0; border-radius: var(--r-key);
+  border: 1px solid var(--line); background: var(--key); cursor: pointer;
+  font-family: var(--font-display); font-size: 26px; line-height: 1; font-variant-numeric: tabular-nums;
+  transition: transform .1s ease, background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.pad button::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 7px; height: 3px; border-radius: 2px; background: var(--c); }
+.pad button:hover { border-color: var(--muted); }
+.pad button:active { transform: scale(.95); }
+.pad button[aria-pressed="true"] { background: var(--c); border-color: var(--c); color: #fff; }
+.pad button[aria-pressed="true"]::after { background: rgba(255, 255, 255, .55); }
+.anchors { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); margin-top: -4px; padding-inline: 4px; }
+
+.nav { display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
+.btn {
+  min-height: 48px; border: 1px solid var(--line); background: transparent; border-radius: 999px;
+  padding: 0 20px; font-weight: 700; cursor: pointer; font-size: 15px;
+}
+.btn:hover { border-color: var(--muted); }
+.btn:disabled { opacity: .35; cursor: default; border-color: var(--line); }
+.btn.primary { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
+.btn.primary:hover { filter: brightness(1.1); }
+.btn.big { min-height: 54px; padding: 0 30px; font-size: 17px; }
+
+.ready { display: grid; gap: 12px; justify-items: start; }
+.ready h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(30px, 8vw, 40px); line-height: 1.05; margin: 0; }
+.ready p { margin: 0; color: var(--muted); }
+
+/* Revelação */
+.reveal { display: grid; gap: 16px; padding-top: 2px; }
+.reveal-head { display: grid; gap: 6px; max-width: 34ch; }
+.eyebrow { text-transform: uppercase; letter-spacing: .14em; font-size: 12px; font-weight: 800; color: var(--muted); }
+.reveal-head h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(32px, 9vw, 52px); line-height: 1.02; margin: 0; text-wrap: balance; }
+.reveal-head p { margin: 0; color: var(--muted); }
+.reveal-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.wheel { min-width: 0; }
+.wheel svg { display: block; width: 100%; height: auto; max-width: 560px; margin: 0 auto; }
+.side { display: grid; gap: 16px; min-width: 0; }
+.pista { max-width: 560px; margin: 4px auto 0; display: grid; gap: 6px; }
+.pista svg { display: block; width: 100%; height: auto; overflow: visible; }
+.pista .chao { stroke: var(--ink); stroke-opacity: .55; stroke-width: 1.6; stroke-linecap: round; }
+.pista .risco { stroke: var(--muted); stroke-opacity: .4; stroke-width: 1.2; }
+.pista .marca { font-family: var(--font-body); font-weight: 800; font-size: 13px; fill: var(--ink); opacity: 0; transition: opacity .4s ease; }
+.pista .marca.on { opacity: 1; }
+.pista-rodape { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.pista-cap { margin: 0; font-size: 15px; color: var(--muted); }
+.pista-cap b { color: var(--ink); }
+.replay { flex: none; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: none; color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.replay:hover { border-color: var(--muted); }
+
+.verdict { background: var(--panel); color: var(--on-panel); border-radius: var(--r-card); padding: 22px 20px; display: grid; gap: 12px; min-width: 0; }
+.verdict .ask { font-weight: 800; font-size: 12px; text-transform: uppercase; letter-spacing: .14em; color: var(--panel-muted); }
+.verdict .word { font-family: var(--font-display); font-weight: 400; font-size: clamp(64px, 19vw, 104px); line-height: .85; margin: 0; letter-spacing: -.01em; }
+.verdict.gira .word { color: var(--word-gira); }
+.verdict.trava .word { color: var(--word-trava); }
+.verdict p { margin: 0; }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 14px; color: var(--panel-muted); font-variant-numeric: tabular-nums; }
+.stats b { color: var(--on-panel); font-size: 22px; font-family: var(--font-display); font-weight: 400; margin-left: 4px; }
+.subhead { font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--panel-muted); margin: 2px 0 -4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 8px; border-radius: 999px; background: var(--panel-soft); color: var(--on-panel); font-weight: 700; font-size: 15px; border: 0; cursor: pointer; }
+.chip .n { min-width: 30px; height: 30px; border-radius: 99px; display: grid; place-items: center; color: #fff; font-family: var(--font-display); font-size: 17px; }
+.rule { font-size: 13px; color: var(--panel-muted); border-top: 1px solid var(--panel-soft); padding-top: 12px; }
+
+.areas { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: 8px 6px 10px; min-width: 0; }
+.areas h3 { font-family: var(--font-display); font-weight: 400; font-size: 22px; margin: 8px 12px 4px; }
+.areas ol { list-style: none; margin: 0; padding: 0; display: grid; }
+.areas li button {
+  width: 100%; min-height: 44px; display: grid; grid-template-columns: 7.2em minmax(0, 1fr) 1.8em; gap: 10px; align-items: center;
+  padding: 6px 12px; background: none; border: 0; border-radius: 12px; cursor: pointer; text-align: left; font-size: 15px;
+}
+.areas li button:hover { background: var(--key); }
+.track { height: 10px; background: var(--key); border-radius: 99px; overflow: hidden; }
+.track i { display: block; height: 100%; border-radius: 99px; }
+.areas .val { font-family: var(--font-display); font-size: 20px; text-align: right; font-variant-numeric: tabular-nums; }
+.areas .tip { font-size: 13px; color: var(--muted); margin: 6px 12px 0; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Figura */
+.lbl { font-family: var(--font-body); font-weight: 700; font-size: 19px; fill: var(--ink); cursor: pointer; }
+.lbl-n { font-family: var(--font-display); font-weight: 400; font-size: 24px; }
+.ring { fill: none; stroke: var(--ink); stroke-opacity: .5; stroke-width: 1.6; }
+.spoke { stroke: var(--muted); stroke-opacity: .45; stroke-width: 1; }
+.tick { fill: var(--muted); fill-opacity: .5; }
+.outline { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.ghost { fill: none; stroke: var(--line); stroke-width: 2; stroke-dasharray: 3 7; stroke-linecap: round; }
+.hub { fill: var(--ink); }
+.hub-seed { fill: var(--seed); }
+.fade-in { animation: fadeIn .7s ease both; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise .45s ease both; }
+@media (prefers-reduced-motion: reduce) {
+  .fade-in, .rise { animation: none; }
+  .segs i, .pad button { transition: none; }
+}
+
+footer { margin-top: 26px; color: var(--muted); font-size: 12px; }
+
+/* Computador */
+@media (min-width: 860px) {
+  .top { padding-block: 22px 14px; }
+  .logo svg { height: 50px; }
+  .segs { margin-bottom: 22px; }
+  .intro { margin-bottom: 14px; }
+  .stage.quiz { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 40px; align-items: center; }
+  .stage.quiz .figure { position: sticky; top: 24px; }
+  .figure svg, body:not(.started) .figure svg { width: min(100%, 360px); }
+  .q-card { padding: 28px; gap: 18px; }
+  .reveal-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 28px; }
+  .reveal-head { max-width: 720px; }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <span class="logo" role="img" aria-label="Método LEGADO"><svg xmlns="http://www.w3.org/2000/svg" viewBox="34 34 905 307" aria-hidden="true" focusable="false"><g transform="translate(40.00 40.00) scale(1)"><path class="lg-m" fill-rule="evenodd" d="M 206.88 44.89 C 201.67 45.14, 195.74 45.84, 191.69 46.67 C 186.48 47.74, 185.06 48.06, 183.44 48.56 C 182.68 48.80, 181.81 49.05, 181.50 49.13 C 181.19 49.20, 180.63 49.38, 180.25 49.51 C 179.87 49.64, 179.11 49.88, 178.56 50.05 C 176.71 50.60, 173.96 51.66, 171.95 52.60 C 170.39 53.33, 166.62 55.24, 166.00 55.62 C 165.69 55.81, 165.02 56.20, 164.50 56.51 C 163.18 57.27, 161.39 58.50, 159.67 59.81 C 159.40 60.02, 158.45 60.81, 157.56 61.56 C 153.85 64.72, 152.43 66.15, 150.20 68.94 C 149.54 69.76, 148.83 70.65, 148.62 70.91 C 147.21 72.63, 145.32 75.45, 143.81 78.05 C 143.19 79.13, 141.13 83.28, 141.13 83.45 C 141.13 83.48, 140.88 84.11, 140.57 84.85 C 138.79 89.20, 138.08 91.48, 137.00 96.31 C 136.10 100.32, 136.04 100.77, 135.57 106.88 C 134.95 114.83, 134.98 112.06, 135.04 171.50 C 135.10 227.59, 135.11 229.72, 135.56 232.13 C 135.66 232.71, 135.84 233.75, 135.94 234.44 C 136.27 236.62, 137.44 240.40, 138.43 242.44 C 138.60 242.78, 138.87 243.34, 139.03 243.69 C 139.55 244.77, 140.97 247.21, 141.54 248.00 C 141.66 248.17, 142.14 248.85, 142.60 249.50 C 146.36 254.84, 150.85 258.67, 157.81 262.50 C 158.77 263.03, 160.03 263.73, 160.60 264.05 C 161.98 264.82, 165.72 266.69, 166.81 267.15 C 167.29 267.36, 168.14 267.71, 168.69 267.93 C 169.24 268.15, 169.86 268.42, 170.06 268.53 C 170.43 268.72, 171.01 268.93, 174.25 270.08 C 177.16 271.11, 183.01 273.00, 183.28 273.00 C 183.36 273.00, 184.14 273.19, 185.00 273.42 C 186.90 273.94, 190.46 274.78, 192.25 275.13 C 192.97 275.27, 194.27 275.53, 195.13 275.70 C 199.31 276.54, 200.73 276.79, 204.38 277.31 C 210.24 278.14, 212.38 278.24, 226.50 278.38 C 242.42 278.54, 252.32 278.43, 252.64 278.11 C 253.09 277.66, 252.71 277.19, 251.79 277.06 C 251.46 277.01, 250.51 276.84, 249.69 276.67 C 248.86 276.50, 247.37 276.21, 246.38 276.01 C 245.38 275.81, 244.23 275.56, 243.81 275.46 C 243.40 275.35, 242.38 275.15, 241.55 275.01 C 240.72 274.87, 239.77 274.67, 239.43 274.57 C 239.09 274.46, 238.22 274.26, 237.50 274.12 C 236.78 273.98, 235.60 273.70, 234.88 273.50 C 233.65 273.16, 232.80 272.94, 229.75 272.17 C 229.10 272.00, 227.92 271.68, 227.13 271.45 C 225.21 270.89, 224.13 270.57, 223.00 270.25 C 222.48 270.10, 221.39 269.77, 220.56 269.51 C 219.74 269.24, 218.22 268.76, 217.19 268.44 C 216.16 268.11, 214.86 267.69, 214.31 267.50 C 213.76 267.30, 212.86 267.00, 212.31 266.83 C 211.36 266.53, 210.25 266.14, 207.19 265.03 C 205.88 264.56, 205.45 264.39, 203.69 263.66 C 203.27 263.49, 202.54 263.19, 202.06 263.00 C 201.05 262.60, 198.79 261.58, 195.81 260.20 C 195.26 259.94, 194.39 259.54, 193.88 259.30 C 192.94 258.87, 192.47 258.63, 191.88 258.31 C 191.70 258.21, 190.80 257.77, 189.88 257.31 C 187.68 256.25, 186.41 255.56, 181.50 252.81 C 180.98 252.52, 180.20 252.07, 179.75 251.81 C 179.30 251.55, 178.70 251.21, 178.42 251.05 C 177.59 250.60, 176.08 249.64, 173.44 247.87 C 171.69 246.70, 170.89 246.12, 169.12 244.69 C 168.60 244.28, 167.85 243.68, 167.45 243.38 C 167.04 243.07, 166.25 242.42, 165.69 241.94 C 165.12 241.46, 164.22 240.70, 163.67 240.25 C 161.80 238.70, 158.98 235.75, 156.99 233.25 C 155.45 231.31, 155.54 231.44, 152.50 227.00 C 152.29 226.69, 151.89 226.07, 151.61 225.63 C 151.33 225.18, 150.86 224.45, 150.57 224.00 C 149.71 222.69, 148.84 221.08, 147.40 218.19 C 146.07 215.51, 144.93 212.80, 144.17 210.50 C 144.00 209.98, 143.70 209.11, 143.50 208.56 C 143.30 208.01, 143.08 207.28, 143.00 206.94 C 142.93 206.59, 142.70 205.81, 142.50 205.19 C 142.30 204.57, 142.04 203.67, 141.93 203.19 C 141.82 202.71, 141.60 201.88, 141.44 201.36 C 141.27 200.83, 141.05 199.70, 140.94 198.86 C 140.83 198.01, 140.65 196.95, 140.55 196.50 C 140.35 195.63, 139.96 192.52, 139.74 190.06 C 139.67 189.24, 139.55 188.28, 139.49 187.94 C 139.05 185.67, 138.99 143.05, 139.42 141.19 C 139.53 140.71, 139.73 139.60, 139.87 138.73 C 140.45 135.08, 142.31 129.37, 143.58 127.35 C 143.74 127.09, 143.88 126.84, 143.88 126.79 C 143.88 126.68, 144.71 125.26, 145.55 123.94 C 148.03 120.03, 150.34 117.78, 155.00 114.71 C 155.99 114.05, 157.63 113.20, 159.38 112.44 C 160.10 112.12, 161.00 111.72, 161.38 111.55 C 162.25 111.17, 163.36 110.76, 168.30 109.02 C 168.91 108.80, 169.53 108.55, 169.68 108.46 C 169.82 108.36, 170.26 108.17, 170.66 108.02 C 171.05 107.87, 171.70 107.59, 172.09 107.39 C 172.49 107.19, 172.94 106.99, 173.10 106.94 C 173.25 106.90, 174.01 106.52, 174.79 106.10 C 175.56 105.69, 176.36 105.26, 176.56 105.15 C 178.08 104.38, 182.08 101.82, 183.94 100.44 C 187.01 98.15, 190.84 94.30, 194.02 90.30 C 196.38 87.31, 197.88 85.07, 200.56 80.50 C 202.16 77.76, 204.65 71.92, 205.77 68.25 C 205.90 67.80, 206.18 66.90, 206.38 66.24 C 207.90 61.26, 209.54 53.63, 209.94 49.69 C 210.04 48.66, 210.18 47.32, 210.25 46.72 C 210.48 44.79, 210.35 44.72, 206.88 44.89 M 35.68 68.49 C 34.97 68.78, 34.95 69.50, 35.57 73.25 C 35.66 73.83, 35.86 75.23, 36.00 76.36 C 36.14 77.48, 36.39 79.03, 36.56 79.79 C 36.73 80.56, 36.92 81.58, 37.00 82.06 C 37.43 84.81, 39.62 92.83, 41.00 96.75 C 41.36 97.75, 41.81 99.04, 42.00 99.63 C 42.49 101.06, 44.33 105.43, 44.61 105.80 C 44.66 105.88, 44.78 106.13, 44.88 106.38 C 45.10 106.95, 46.97 110.48, 47.85 112.00 C 48.23 112.65, 48.75 113.55, 49.00 114.00 C 49.49 114.88, 49.71 115.24, 50.79 116.88 C 55.42 123.87, 61.99 130.45, 68.81 134.93 C 71.66 136.80, 72.74 137.48, 74.44 138.47 C 75.73 139.23, 80.83 141.69, 81.63 141.94 C 82.00 142.06, 82.53 142.27, 82.79 142.40 C 83.05 142.53, 83.69 142.79, 84.22 142.99 C 84.75 143.19, 85.98 143.64, 86.94 144.00 C 87.90 144.36, 89.22 144.81, 89.88 144.99 C 90.53 145.18, 91.28 145.43, 91.54 145.54 C 92.08 145.77, 94.69 146.48, 96.97 147.01 C 99.28 147.54, 99.39 147.66, 99.53 149.81 C 99.58 150.64, 99.66 167.04, 99.70 186.26 C 99.77 217.75, 99.75 221.31, 99.58 222.26 C 99.47 222.84, 99.27 223.96, 99.13 224.75 C 98.88 226.25, 97.99 228.89, 97.27 230.34 C 97.05 230.76, 96.88 231.13, 96.88 231.16 C 96.88 231.39, 95.28 233.92, 94.26 235.31 C 92.57 237.61, 89.01 241.20, 86.46 243.19 C 86.20 243.40, 85.77 243.73, 85.51 243.94 C 82.41 246.37, 79.95 248.13, 77.44 249.69 C 76.11 250.52, 75.62 250.80, 73.63 251.93 C 73.11 252.23, 72.32 252.68, 71.88 252.94 C 68.69 254.80, 64.68 256.86, 60.19 258.93 C 58.74 259.59, 57.29 260.27, 56.96 260.45 C 56.63 260.62, 55.99 260.90, 55.53 261.07 C 55.08 261.24, 54.65 261.43, 54.57 261.49 C 54.40 261.64, 51.35 262.85, 48.35 263.98 C 47.61 264.25, 46.95 264.52, 46.87 264.57 C 46.79 264.61, 46.18 264.85, 45.52 265.09 C 42.19 266.30, 41.49 266.55, 40.63 266.83 C 40.11 267.00, 39.32 267.28, 38.88 267.44 C 37.86 267.82, 34.75 268.81, 32.44 269.50 C 31.48 269.78, 30.27 270.15, 29.75 270.33 C 27.99 270.91, 23.04 272.27, 20.69 272.81 C 19.93 272.99, 18.50 273.32, 17.50 273.56 C 16.50 273.79, 14.96 274.16, 14.06 274.37 C 13.17 274.58, 11.75 274.89, 10.91 275.06 C 10.06 275.23, 9.08 275.45, 8.72 275.56 C 8.36 275.66, 7.53 275.83, 6.88 275.94 C 6.22 276.05, 5.10 276.27, 4.38 276.44 C 3.65 276.61, 2.64 276.80, 2.13 276.88 C 0.87 277.06, 0.40 277.22, 0.24 277.52 C 0.07 277.83, 0.37 278.34, 0.79 278.44 C 1.28 278.57, 34.54 278.40, 36.94 278.27 C 38.17 278.20, 40.21 278.08, 41.47 278.01 C 43.67 277.88, 50.63 276.98, 53.19 276.50 C 53.88 276.37, 55.37 276.11, 56.50 275.93 C 57.63 275.75, 58.90 275.53, 59.31 275.43 C 59.73 275.34, 60.78 275.15, 61.67 275.01 C 62.55 274.86, 63.76 274.61, 64.36 274.44 C 64.95 274.26, 66.00 273.99, 66.69 273.82 C 68.24 273.43, 69.37 273.11, 71.38 272.49 C 72.23 272.22, 72.99 272.00, 73.06 272.00 C 73.17 272.01, 75.40 271.31, 77.56 270.60 C 77.98 270.47, 78.85 270.20, 79.50 270.00 C 81.05 269.54, 82.54 268.98, 83.94 268.36 C 84.56 268.08, 85.46 267.69, 85.94 267.48 C 87.58 266.78, 89.98 265.60, 92.94 264.05 C 93.69 263.66, 94.54 263.22, 94.81 263.08 C 97.47 261.75, 101.29 259.00, 104.13 256.40 C 110.63 250.42, 113.74 245.87, 116.19 238.74 C 118.08 233.25, 118.77 228.46, 118.67 221.56 C 118.65 219.57, 118.60 199.54, 118.57 177.06 C 118.54 149.80, 118.48 135.73, 118.39 134.81 C 118.32 134.06, 118.20 132.54, 118.12 131.44 C 117.82 126.95, 116.97 122.45, 115.68 118.50 C 115.51 117.98, 115.21 117.06, 115.01 116.44 C 113.51 111.79, 111.32 107.18, 108.54 102.82 C 107.74 101.56, 106.85 100.26, 105.41 98.28 C 102.37 94.05, 96.95 88.64, 92.25 85.12 C 91.39 84.48, 90.49 83.81, 90.25 83.63 C 89.13 82.78, 85.77 80.70, 84.13 79.84 C 82.14 78.79, 79.00 77.24, 77.50 76.56 C 74.98 75.42, 74.61 75.27, 73.56 74.89 C 73.01 74.69, 72.25 74.41, 71.88 74.27 C 70.82 73.89, 68.44 73.16, 67.13 72.81 C 64.48 72.12, 60.42 71.17, 59.31 70.99 C 58.83 70.92, 57.88 70.71, 57.20 70.54 C 56.52 70.38, 55.14 70.13, 54.14 70.00 C 53.13 69.87, 51.58 69.65, 50.69 69.51 C 48.35 69.15, 46.93 69.02, 43.69 68.88 C 40.90 68.75, 37.65 68.56, 36.50 68.45 C 36.19 68.42, 35.82 68.44, 35.68 68.49 M 219.94 118.26 C 219.18 118.32, 217.66 118.48, 216.56 118.62 C 215.46 118.76, 213.56 118.98, 212.33 119.12 C 211.10 119.26, 209.70 119.46, 209.21 119.56 C 208.71 119.66, 207.61 119.86, 206.75 120.00 C 200.96 120.94, 193.51 123.19, 188.06 125.65 C 183.85 127.55, 181.04 129.17, 177.89 131.53 C 175.46 133.35, 171.65 136.80, 169.71 138.94 C 168.41 140.38, 166.32 143.02, 165.99 143.64 C 165.91 143.80, 165.66 144.17, 165.45 144.46 C 165.24 144.74, 164.84 145.35, 164.56 145.81 C 164.29 146.27, 163.84 146.99, 163.58 147.41 C 162.90 148.49, 161.25 151.70, 160.65 153.13 C 159.63 155.51, 159.46 155.98, 158.68 158.31 C 156.65 164.42, 155.58 169.88, 155.13 176.56 C 154.99 178.69, 155.03 195.32, 155.17 195.65 C 155.31 195.93, 155.60 196.02, 155.89 195.87 C 156.17 195.72, 156.88 194.79, 156.88 194.57 C 156.88 194.35, 157.99 192.65, 158.77 191.68 C 160.08 190.06, 162.57 187.77, 164.06 186.81 C 167.19 184.81, 171.04 182.97, 173.81 182.17 C 174.16 182.07, 175.18 181.76, 176.09 181.49 C 177.00 181.22, 178.52 180.77, 179.47 180.49 C 182.90 179.47, 185.32 178.71, 185.66 178.54 C 185.85 178.44, 186.53 178.18, 187.16 177.95 C 191.94 176.22, 195.41 174.44, 199.80 171.47 C 201.05 170.62, 203.49 168.61, 205.00 167.17 C 208.20 164.11, 209.84 162.27, 212.29 158.98 C 213.07 157.94, 215.05 154.93, 215.56 154.02 C 215.84 153.52, 216.33 152.66, 216.66 152.09 C 218.62 148.69, 220.98 143.16, 222.29 138.88 C 222.74 137.42, 223.33 135.19, 223.77 133.25 C 224.56 129.79, 224.89 128.25, 225.18 126.69 C 225.36 125.73, 225.59 124.57, 225.69 124.13 C 225.97 122.83, 226.39 119.24, 226.31 118.86 C 226.16 118.19, 225.92 118.12, 223.50 118.14 C 222.30 118.15, 220.69 118.21, 219.94 118.26 M 121.00 273.19 C 119.87 273.28, 118.52 273.45, 118.00 273.56 C 117.48 273.67, 116.44 273.84, 115.69 273.94 C 113.39 274.25, 109.52 275.26, 105.88 276.51 C 105.29 276.71, 104.42 276.98, 103.94 277.12 C 103.46 277.26, 102.33 277.62, 101.44 277.94 C 100.54 278.26, 99.28 278.70, 98.63 278.93 C 97.97 279.16, 96.82 279.61, 96.06 279.94 C 94.35 280.67, 92.21 281.55, 91.08 281.98 C 90.08 282.36, 89.83 282.63, 90.16 282.96 C 90.35 283.16, 90.89 283.18, 96.34 283.22 C 100.70 283.25, 102.68 283.31, 103.66 283.44 C 104.40 283.54, 105.37 283.63, 105.80 283.63 C 106.91 283.63, 111.25 284.19, 112.38 284.49 C 112.89 284.62, 113.85 284.83, 114.50 284.94 C 115.77 285.15, 120.07 286.20, 122.94 286.99 C 125.65 287.74, 128.02 288.53, 131.81 289.93 C 135.51 291.31, 139.64 292.62, 141.63 293.06 C 142.39 293.23, 143.31 293.46, 143.66 293.56 C 145.60 294.14, 152.06 294.98, 155.75 295.13 C 158.94 295.26, 194.28 295.08, 194.66 294.93 C 194.99 294.80, 195.07 294.29, 194.81 293.99 C 194.54 293.70, 193.85 293.49, 191.75 293.06 C 190.89 292.89, 189.68 292.61, 189.06 292.44 C 188.44 292.27, 187.38 291.98, 186.69 291.81 C 184.03 291.12, 182.73 290.76, 181.79 290.46 C 179.02 289.58, 176.46 288.72, 175.63 288.39 C 175.11 288.19, 174.29 287.87, 173.81 287.68 C 170.79 286.52, 170.06 286.23, 168.56 285.61 C 168.22 285.47, 167.63 285.24, 167.25 285.11 C 166.87 284.98, 166.20 284.71, 165.75 284.50 C 165.30 284.30, 164.60 284.00, 164.19 283.83 C 162.53 283.16, 161.54 282.72, 160.09 282.02 C 157.55 280.79, 153.75 279.08, 153.25 278.93 C 153.08 278.88, 152.67 278.71, 152.34 278.54 C 151.37 278.05, 147.17 276.53, 145.52 276.06 C 144.94 275.89, 144.13 275.65, 143.70 275.51 C 143.28 275.37, 142.40 275.14, 141.75 275.00 C 141.10 274.86, 140.23 274.64, 139.81 274.50 C 139.40 274.36, 138.36 274.14, 137.50 274.01 C 136.64 273.88, 135.60 273.69, 135.19 273.58 C 133.07 273.03, 125.58 272.83, 121.00 273.19"/><path class="lg-s" fill-rule="evenodd" d="M 127.03 0.09 C 126.90 0.21, 126.35 0.79, 125.81 1.38 C 125.27 1.96, 124.24 3.05, 123.51 3.80 C 121.05 6.35, 118.56 9.25, 116.82 11.64 C 116.68 11.83, 116.21 12.45, 115.77 13.03 C 114.24 15.03, 113.34 16.32, 113.03 16.94 C 112.86 17.28, 112.65 17.65, 112.56 17.75 C 111.92 18.49, 110.24 21.72, 109.87 22.94 C 109.79 23.21, 109.63 23.61, 109.52 23.81 C 108.73 25.36, 107.58 29.47, 107.23 32.00 C 107.07 33.16, 107.16 35.36, 107.43 36.69 C 107.94 39.19, 108.28 40.58, 108.49 40.99 C 108.62 41.24, 108.86 41.83, 109.03 42.31 C 109.79 44.43, 111.54 47.57, 113.04 49.54 C 114.10 50.93, 114.26 51.13, 115.50 52.68 C 116.15 53.49, 116.80 54.31, 116.94 54.49 C 117.08 54.68, 117.50 55.19, 117.88 55.64 C 118.78 56.68, 121.02 59.71, 122.53 61.91 C 122.75 62.23, 123.23 62.89, 123.59 63.37 C 123.94 63.86, 124.78 65.07, 125.45 66.07 C 126.99 68.38, 127.35 68.68, 127.99 68.16 C 128.31 67.90, 129.73 65.90, 131.83 62.75 C 131.95 62.58, 132.28 62.13, 132.57 61.75 C 133.07 61.08, 134.07 59.65, 135.01 58.25 C 135.26 57.87, 135.96 56.97, 136.55 56.25 C 137.14 55.53, 138.03 54.40, 138.52 53.75 C 139.01 53.10, 139.76 52.20, 140.18 51.75 C 140.97 50.93, 142.38 49.16, 143.08 48.13 C 143.29 47.82, 143.61 47.34, 143.80 47.06 C 143.99 46.79, 144.70 45.44, 145.37 44.06 C 146.90 40.95, 147.64 38.63, 147.96 35.96 C 148.25 33.56, 147.99 30.43, 147.32 28.32 C 147.09 27.56, 146.81 26.60, 146.71 26.19 C 146.13 23.82, 144.23 19.82, 142.33 17.00 C 139.68 13.05, 139.95 13.42, 136.92 9.63 C 134.37 6.43, 133.73 5.70, 131.08 3.00 C 129.96 1.87, 128.91 0.76, 128.73 0.55 C 128.17 -0.14, 127.50 -0.32, 127.03 0.09"/></g><g transform="translate(363.00 148.01) scale(0.62)"><path class="lg-w" stroke-width="3.5" stroke-linejoin="miter" d="M0 129L0 127.05L0.98 127.05Q2.54 127.05 3.71 125.97Q4.89 124.90 5.77 123.33Q6.65 121.77 7.13 120.01Q7.62 118.25 7.62 116.69L7.62 116.69L7.62 12.12Q7.62 10.75 7.13 8.99Q6.65 7.23 5.77 5.67Q4.89 4.10 3.71 3.03Q2.54 1.95 0.98 1.95L0.98 1.95L0 1.95L0 0L28.15 0L28.15 1.95L27.17 1.95Q25.60 1.95 24.43 3.03Q23.26 4.10 22.48 5.67Q21.70 7.23 21.21 8.99Q20.72 10.75 20.72 12.12L20.72 12.12L20.72 121.77L63.52 121.77Q67.24 121.77 69.97 120.01Q72.71 118.25 74.57 115.61Q76.42 112.97 77.30 109.94Q78.18 106.91 78.18 104.37L78.18 104.37L80.14 104.37L80.14 129L0 129Z M138.42 129L138.42 127.05L139.39 127.05Q140.96 127.05 142.13 125.97Q143.30 124.90 144.18 123.33Q145.06 121.77 145.55 120.01Q146.04 118.25 146.04 116.69L146.04 116.69L146.04 12.12Q146.04 10.75 145.55 8.99Q145.06 7.23 144.18 5.67Q143.30 4.10 142.13 3.03Q140.96 1.95 139.39 1.95L139.39 1.95L138.42 1.95L138.42 0L213.67 0L213.67 18.18L211.71 18.18Q211.32 13.68 208.19 10.26Q205.07 6.84 198.42 6.84L198.42 6.84L159.13 6.84L159.13 56.29L191.58 56.29Q196.07 56.29 199.10 53.55Q202.13 50.82 202.13 47.10L202.13 47.10L204.09 47.10L204.09 71.54L202.13 71.54Q202.13 68.02 199.20 65.48Q196.27 62.94 191.58 62.94L191.58 62.94L159.13 62.94L159.13 122.16L201.94 122.16Q205.65 122.16 208.39 120.40Q211.12 118.64 212.98 116.20Q214.84 113.75 215.72 110.92Q216.60 108.09 216.60 106.13L216.60 106.13L218.55 106.13L218.55 129L138.42 129Z M364.79 62.94L364.79 60.98L392.74 60.98L392.74 62.94L391.76 62.94Q390.19 62.94 389.02 64.01Q387.85 65.09 387.07 66.65Q386.29 68.21 385.80 69.97Q385.31 71.73 385.31 73.10L385.31 73.10L385.31 125.48Q381.79 126.85 377.29 127.83Q372.80 128.80 367.91 129.49Q363.03 130.17 357.94 130.56Q352.86 130.95 348.56 130.95L348.56 130.95Q330.97 130.95 317.88 125.09Q304.78 119.23 296.18 109.75Q287.58 100.27 283.38 88.35Q279.18 76.42 279.18 64.30L279.18 64.30Q279.18 52.19 283.38 40.26Q287.58 28.34 296.28 18.96Q304.98 9.58 318.17 3.81Q331.36-1.95 349.54-1.95L349.54-1.95Q356.38-1.95 362.24-0.78Q368.11 0.39 372.60 1.37L372.60 1.37Q375.14 1.95 377.00 2.44Q378.86 2.93 380.23 2.93L380.23 2.93L381.99 2.93L381.99 23.65L380.03 23.65Q378.86 17.59 375.44 13.88Q372.02 10.16 367.52 8.21Q363.03 6.25 358.04 5.57Q353.06 4.89 348.76 4.89L348.76 4.89Q334.10 4.89 323.35 10.07Q312.60 15.25 305.76 23.45Q298.92 31.66 295.59 41.92Q292.27 52.19 292.27 62.35L292.27 62.35Q292.27 73.69 296.57 84.73Q300.87 95.77 308.69 104.47Q316.51 113.17 327.55 118.54Q338.59 123.92 352.08 123.92L352.08 123.92Q355.79 123.92 361.27 123.04Q366.74 122.16 372.21 119.03L372.21 119.03L372.21 73.10Q372.21 71.73 371.82 69.97Q371.43 68.21 370.55 66.65Q369.67 65.09 368.50 64.01Q367.33 62.94 365.76 62.94L365.76 62.94L364.79 62.94Z M531.35 129L531.35 127.05L532.32 127.05Q537.01 127.05 537.01 122.75L537.01 122.75Q537.01 121.18 536.43 119.42L536.43 119.42L518.84 71.93L484.63 71.93L467.63 118.64Q467.04 120.20 467.04 121.57L467.04 121.57Q467.04 124.11 468.41 125.58Q469.78 127.05 471.34 127.05L471.34 127.05L472.32 127.05L472.32 129L450.62 129L450.62 127.05L451.60 127.05Q454.14 127.05 456.58 124.02Q459.03 120.99 460.59 116.88L460.59 116.88L505.35-2.35L549.13 115.71Q550.50 119.62 552.94 123.33Q555.39 127.05 559.30 127.05L559.30 127.05L560.27 127.05L560.27 129L531.35 129ZM501.64 24.43L486.59 65.28L516.69 65.28L501.64 24.43Z M619.33 129L619.33 127.05L620.31 127.05Q621.68 127.05 622.85 125.87Q624.03 124.70 624.90 123.14Q625.78 121.57 626.18 119.72Q626.57 117.86 626.57 116.30L626.57 116.30L626.57 12.12Q626.57 10.75 626.18 8.99Q625.78 7.23 625.00 5.67Q624.22 4.10 623.05 3.03Q621.88 1.95 620.31 1.95L620.31 1.95L619.33 1.95L619.33 0L657.06 0Q672.50 0 684.81 5.38Q697.13 10.75 705.63 19.84Q714.13 28.93 718.63 40.65Q723.12 52.38 723.12 65.09L723.12 65.09Q723.12 77.01 718.82 88.44Q714.52 99.88 705.92 108.87Q697.32 117.86 684.42 123.43Q671.52 129 654.52 129L654.52 129L619.33 129ZM709.83 68.02L709.83 68.02Q709.83 55.51 705.33 44.37Q700.84 33.23 692.73 24.92Q684.62 16.61 673.57 11.73Q662.53 6.84 649.63 6.84L649.63 6.84L639.66 6.84L639.66 122.16L650.02 122.16Q660.58 122.16 671.23 118.93Q681.88 115.71 690.48 108.97Q699.08 102.22 704.45 92.06Q709.83 81.90 709.83 68.02Z M853.33-1.95L853.33-1.95Q868.57-1.95 880.69 3.42Q892.81 8.80 901.31 17.88Q909.81 26.97 914.41 38.99Q919.00 51.01 919.00 64.11L919.00 64.11Q919.00 78.77 913.62 91.08Q908.25 103.40 898.87 112.19Q889.49 120.99 877.07 125.97Q864.66 130.95 850.59 130.95L850.59 130.95Q835.54 130.95 823.52 125.48Q811.50 120.01 803.19 111.02Q794.89 102.03 790.39 90.30Q785.90 78.57 785.90 65.87L785.90 65.87Q785.90 53.36 790.39 41.14Q794.89 28.93 803.58 19.35Q812.28 9.77 824.79 3.91Q837.30-1.95 853.33-1.95ZM853.13 124.11L853.13 124.11Q866.23 123.53 876.10 118.15Q885.97 112.78 892.61 104.47Q899.26 96.16 902.48 86.20Q905.71 76.23 905.71 66.45L905.71 66.45Q905.71 55.70 901.80 44.76Q897.89 33.81 890.66 24.92Q883.43 16.03 873.36 10.46Q863.30 4.89 850.79 4.89L850.79 4.89Q838.67 4.89 829.09 10.26Q819.51 15.64 812.77 24.04Q806.03 32.45 802.51 42.80Q798.99 53.16 798.99 63.13L798.99 63.13Q798.99 73.88 803.10 84.73Q807.20 95.58 814.43 104.37Q821.66 113.17 831.53 118.64Q841.40 124.11 853.13 124.11Z"/></g></svg></span>
+    <span class="top-right">
+      <button type="button" class="back" id="voltar" aria-label="Voltar" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <span class="count" id="count"></span>
+    </span>
+  </header>
+  <div class="segs" id="segs" aria-hidden="true"></div>
+
+  <section class="intro" id="intro">
+    <h1>Mapa de Autoavaliação Sistêmica</h1>
+    <p>Marque a sua nota em cada pilar, de 0 a 10, pensando em como essa área está hoje.</p>
+  </section>
+
+  <main id="app"></main>
+
+  <footer>Método LEGADO. As suas respostas ficam só neste aparelho.</footer>
+</div>
+
+<script>
+(function () {
+  var PILLARS = [
+    { name: "Espiritual",   hint: "Sua fé e a sua vida espiritual." },
+    { name: "Parentes",     hint: "Pais, irmãos e a família de onde você veio." },
+    { name: "Conjugal",     hint: "O casamento ou a vida a dois." },
+    { name: "Filhos",       hint: "A relação com os seus filhos." },
+    { name: "Social",       hint: "Amizades, convívio e as pessoas com quem você conta." },
+    { name: "Saúde",        hint: "Corpo, sono, alimentação e disposição." },
+    { name: "Servir",       hint: "O quanto você se doa e ajuda quem está perto." },
+    { name: "Intelectual",  hint: "Estudo, leitura e o que você tem aprendido." },
+    { name: "Financeiro",   hint: "Dinheiro, contas e reserva." },
+    { name: "Profissional", hint: "Trabalho, carreira e realização no que você faz." },
+    { name: "Emocional",    hint: "Como você lida com o que sente." }
+  ];
+  var N = PILLARS.length;
+  var STEP_ANGLE = 2 * Math.PI / N;
+  // Mesma disposição da página original: Saúde embaixo, Espiritual logo à direita do topo.
+  function angleOf(i) { return (i - 5) * STEP_ANGLE + Math.PI; }
+
+  var R = 128, HUB = 16;
+  function radiusOf(v) { return HUB + (R - HUB) * (v / 10); }
+  function colorOf(v) { return "var(--g" + Math.max(0, Math.min(10, Math.round(v))) + ")"; }
+  function fmt(n) { return n.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
+  function isNum(x) { return typeof x === "number" && x >= 0 && x <= 10; }
+
+  var KEY = "legado-mapa-autoavaliacao-v1";
+  var state = { answers: new Array(N).fill(null), step: 0, mode: "quiz", fromReveal: false };
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (saved && Array.isArray(saved.answers) && saved.answers.length === N) {
+      state.answers = saved.answers.map(function (x) { return isNum(x) ? x : null; });
+      state.step = Math.max(0, Math.min(saved.step || 0, N - 1));
+      var full = state.answers.every(isNum);
+      state.mode = full && (saved.mode === "reveal" || saved.mode === "ready") ? saved.mode : "quiz";
+    }
+  } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ answers: state.answers, step: state.step, mode: state.mode })); } catch (e) {} }
+
+  var reduce = false;
+  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+
+  var app = document.getElementById("app");
+  var intro = document.getElementById("intro");
+  var segs = document.getElementById("segs");
+  var count = document.getElementById("count");
+  var backBtn = document.getElementById("voltar");
+  backBtn.addEventListener("click", function () { goBack(); });
+  var SVGNS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent) {
+    var n = document.createElementNS(SVGNS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  for (var s = 0; s < N; s++) segs.appendChild(document.createElement("i"));
+  function paintProgress() {
+    var answered = state.answers.filter(isNum).length;
+    segs.hidden = state.mode === "reveal";
+    Array.prototype.forEach.call(segs.children, function (seg, i) {
+      var v = state.answers[i];
+      seg.className = (state.mode === "quiz" && i === state.step && !isNum(v)) ? "now" : "";
+      seg.style.background = isNum(v) ? colorOf(v) : "";
+    });
+    if (state.mode === "reveal") count.textContent = "Roda da vida";
+    else if (state.mode === "ready") count.innerHTML = "<strong>" + N + "</strong> de " + N;
+    else count.innerHTML = "Área <strong>" + (state.step + 1) + "</strong> de " + N;
+    document.body.classList.toggle("started", answered > 0 || state.mode !== "quiz");
+    intro.hidden = answered > 0 || state.mode !== "quiz";
+    backBtn.hidden = state.mode === "reveal" || (state.mode === "quiz" && state.step === 0 && !state.fromReveal);
+  }
+
+  // ---------- Figura ----------
+  var fig = { shown: new Array(N).fill(null), anim: 0, spinAnim: 0 };
+
+  function seedPath(g, scale) {
+    // a semente do símbolo LEGADO, no centro da roda
+    el("circle", { class: "hub", cx: 0, cy: 0, r: HUB }, g);
+    el("path", { class: "hub-seed", transform: "scale(" + scale + ")", d: "M0 -8C4 -4 5 1 0 8C-5 1 -4 -4 0 -8Z" }, g);
+  }
+
+  function buildFigure(mode) {
+    var svg = document.createElementNS(SVGNS, "svg");
+    svg.setAttribute("viewBox", mode === "reveal" ? "-248 -190 496 392" : "-150 -150 300 300");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", mode === "reveal" ? "Sua roda da vida com as notas de cada área" : "Figura que se monta com as suas respostas");
+    var defs = el("defs", {}, svg);
+    var clip = el("clipPath", { id: "blobClip" }, defs);
+    var clipPath = el("path", { d: "" }, clip);
+
+    var spin = el("g", {}, svg);
+    var grid = el("g", {}, spin);
+    if (mode === "reveal") {
+      grid.setAttribute("class", "fade-in");
+      for (var i = 0; i < N; i++) {
+        var a = angleOf(i);
+        el("line", { class: "spoke", x1: 0, y1: 0, x2: (R * Math.sin(a)).toFixed(1), y2: (-R * Math.cos(a)).toFixed(1) }, grid);
+        for (var t = 1; t <= 9; t++) {
+          var rr = radiusOf(t);
+          el("circle", { class: "tick", cx: (rr * Math.sin(a)).toFixed(1), cy: (-rr * Math.cos(a)).toFixed(1), r: 1.6 }, grid);
+        }
+      }
+      el("circle", { class: "ring", cx: 0, cy: 0, r: R }, grid);
+    } else {
+      el("circle", { class: "ghost", cx: 0, cy: 0, r: R }, grid);
+    }
+    var wedges = el("g", { "clip-path": "url(#blobClip)" }, spin);
+    var outline = el("path", { class: "outline", d: "" }, spin);
+    var dots = el("g", {}, spin);
+    seedPath(el("g", {}, svg), 1.05);
+
+    if (mode === "reveal") {
+      var labels = el("g", { class: "fade-in" }, svg);
+      for (var j = 0; j < N; j++) {
+        var ang = angleOf(j), sn = Math.sin(ang), c = Math.cos(ang);
+        var lr = R + 18;
+        var x = lr * sn, y = -lr * c;
+        var anchor = Math.abs(sn) < 0.2 ? "middle" : (sn > 0 ? "start" : "end");
+        var dy = c < -0.3 ? 16 : (c > 0.3 ? -24 : -6);
+        var g = el("g", { "data-i": j, tabindex: "0", role: "button", "aria-label": "Mudar a nota de " + PILLARS[j].name }, labels);
+        var t1 = el("text", { class: "lbl", x: x.toFixed(1), y: (y + dy).toFixed(1), "text-anchor": anchor }, g);
+        t1.textContent = PILLARS[j].name;
+        var t2 = el("text", { class: "lbl lbl-n", x: x.toFixed(1), y: (y + dy + 23).toFixed(1), "text-anchor": anchor, fill: colorOf(state.answers[j]) }, g);
+        t2.textContent = state.answers[j];
+        g.addEventListener("click", onLabel);
+        g.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); onLabel.call(this); } });
+      }
+    }
+    fig.clipPath = clipPath; fig.wedges = wedges; fig.outline = outline; fig.dots = dots; fig.spin = spin; fig.mode = mode;
+    return svg;
+  }
+
+  function onLabel() { editFromReveal(+this.getAttribute("data-i")); }
+
+  function points(rs) {
+    return rs.map(function (r, i) { var a = angleOf(i); return [r * Math.sin(a), -r * Math.cos(a)]; });
+  }
+  function smoothPath(pts) {
+    // Curva fechada que passa por todos os pontos (Catmull-Rom convertida em Bézier).
+    var n = pts.length, d = "M" + pts[0][0].toFixed(2) + " " + pts[0][1].toFixed(2);
+    for (var i = 0; i < n; i++) {
+      var p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+      var c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+      var c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+      d += "C" + c1x.toFixed(2) + " " + c1y.toFixed(2) + " " + c2x.toFixed(2) + " " + c2y.toFixed(2) + " " + p2[0].toFixed(2) + " " + p2[1].toFixed(2);
+    }
+    return d + "Z";
+  }
+  function sector(i, rad) {
+    var a0 = angleOf(i) - STEP_ANGLE / 2, a1 = angleOf(i) + STEP_ANGLE / 2;
+    return "M0 0L" + (rad * Math.sin(a0)).toFixed(2) + " " + (-rad * Math.cos(a0)).toFixed(2) +
+      "A" + rad + " " + rad + " 0 0 1 " + (rad * Math.sin(a1)).toFixed(2) + " " + (-rad * Math.cos(a1)).toFixed(2) + "Z";
+  }
+
+  function paint(values) {
+    // values: a nota mostrada em cada área (fracionária durante a animação); null quando ainda sem resposta
+    var rs = values.map(function (v) { return v == null ? HUB * 0.6 : radiusOf(v); });
+    var pts = points(rs);
+    var d = smoothPath(pts);
+    fig.clipPath.setAttribute("d", d);
+    fig.outline.setAttribute("d", d);
+    fig.wedges.innerHTML = "";
+    fig.dots.innerHTML = "";
+    for (var i = 0; i < N; i++) {
+      var v = state.answers[i];
+      if (!isNum(v) || values[i] == null) continue;
+      el("path", { d: sector(i, R + 30), fill: colorOf(v), "fill-opacity": 0.9 }, fig.wedges);
+      el("circle", { cx: pts[i][0].toFixed(2), cy: pts[i][1].toFixed(2), r: fig.mode === "reveal" ? 7 : 6, fill: colorOf(v), stroke: "var(--surface)", "stroke-width": 2.5 }, fig.dots);
+    }
+    var any = values.some(function (v) { return v != null; });
+    fig.outline.style.opacity = any ? 1 : 0.25;
+  }
+
+  function animateTo(target, from) {
+    cancelAnimationFrame(fig.anim);
+    var start = from.slice();
+    if (reduce) { fig.shown = target.slice(); paint(target); return; }
+    var t0 = performance.now(), dur = 520;
+    function frame(now) {
+      var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      var cur = target.map(function (v, i) {
+        if (v == null) return null;
+        var s0 = start[i] == null ? 0 : start[i];
+        return s0 + (v - s0) * e;
+      });
+      paint(cur);
+      fig.shown = cur;
+      if (k < 1) fig.anim = requestAnimationFrame(frame); else fig.shown = target.slice();
+    }
+    fig.anim = requestAnimationFrame(frame);
+  }
+
+  // ---------- Leitura: gira ou trava ----------
+  function verdict(v) {
+    var sum = 0, min = 11, max = -1;
+    v.forEach(function (x) { sum += x; if (x < min) min = x; if (x > max) max = x; });
+    var low = [];
+    v.forEach(function (x, i) { if (x <= 4) low.push(i); });
+    var spread = max - min;
+    var trava = low.length > 0 || spread >= 5;
+    var travam = low.length ? low.slice() : (trava ? v.map(function (x, i) { return i; }).filter(function (i) { return v[i] === min; }) : []);
+    travam.sort(function (a, b) { return v[a] - v[b]; });
+    return { avg: sum / N, min: min, max: max, spread: spread, low: low, trava: trava, travam: travam, maxI: v.indexOf(max), minI: v.indexOf(min) };
+  }
+
+  // ---------- Telas ----------
+  function render() {
+    save();
+    paintProgress();
+    app.innerHTML = "";
+    if (state.mode === "reveal") return renderReveal();
+    var stage = document.createElement("div");
+    stage.className = "stage quiz";
+    var figBox = document.createElement("div");
+    figBox.className = "figure";
+    figBox.appendChild(buildFigure("quiz"));
+    var cap = document.createElement("p");
+    cap.className = "fig-caption";
+    var answered = state.answers.filter(isNum).length;
+    cap.textContent = answered === 0 ? "Cada nota desenha uma parte desta figura. No fim você descobre o que ela é." :
+      (answered < N ? "A figura cresce com as suas notas." : "A figura está completa.");
+    figBox.appendChild(cap);
+    stage.appendChild(figBox);
+
+    var card = document.createElement("section");
+    card.className = "q-card rise";
+    if (state.mode === "ready") renderReady(card); else renderQuestion(card);
+    stage.appendChild(card);
+    app.appendChild(stage);
+
+    paint(fig.shown);
+    animateTo(state.answers.slice(), fig.shown);
+  }
+
+  function renderQuestion(card) {
+    var i = state.step, p = PILLARS[i], cur = state.answers[i];
+    var head = document.createElement("div");
+    head.className = "pillar";
+    head.innerHTML = "<h2></h2><p class='hint'></p>";
+    head.querySelector("h2").textContent = p.name;
+    head.querySelector(".hint").textContent = p.hint;
+    card.appendChild(head);
+
+    var q = document.createElement("p");
+    q.className = "question"; q.id = "q-label";
+    q.textContent = "Qual nota você dá hoje?";
+    card.appendChild(q);
+
+    var pad = document.createElement("div");
+    pad.className = "pad"; pad.setAttribute("role", "group"); pad.setAttribute("aria-labelledby", "q-label");
+    [[0, 5, "lo"], [6, 10, "hi"]].forEach(function (rg) {
+      var row = document.createElement("div");
+      row.className = "row " + rg[2];
+      for (var v = rg[0]; v <= rg[1]; v++) {
+        var b = document.createElement("button");
+        b.type = "button"; b.id = "nota-" + v; b.textContent = v;
+        b.style.setProperty("--c", colorOf(v));
+        b.setAttribute("aria-pressed", cur === v ? "true" : "false");
+        b.setAttribute("aria-label", "Nota " + v);
+        b.addEventListener("click", choose.bind(null, v));
+        row.appendChild(b);
+      }
+      pad.appendChild(row);
+    });
+    card.appendChild(pad);
+    var anchors = document.createElement("div");
+    anchors.className = "anchors";
+    anchors.innerHTML = "<span>0, muito mal</span><span>10, muito bem</span>";
+    card.appendChild(anchors);
+
+    if (isNum(cur)) {
+      var nav = document.createElement("div");
+      nav.className = "nav";
+      var next = document.createElement("button");
+      next.type = "button"; next.className = "btn primary"; next.id = "seguir";
+      next.textContent = state.fromReveal ? "Ver a roda" : (i === N - 1 ? "Concluir" : "Próxima");
+      next.addEventListener("click", advance);
+      nav.appendChild(next);
+      card.appendChild(nav);
+    }
+  }
+
+  var advanceTimer = 0;
+  function choose(v) {
+    if (state.mode !== "quiz") return;
+    state.answers[state.step] = v;
+    app.querySelectorAll(".pad button").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.id === "nota-" + v ? "true" : "false");
+    });
+    save();
+    paintProgress();
+    animateTo(state.answers.slice(), fig.shown);
+    clearTimeout(advanceTimer);
+    advanceTimer = setTimeout(advance, reduce ? 150 : 480);
+  }
+  function advance() {
+    clearTimeout(advanceTimer);
+    if (state.mode !== "quiz" || !isNum(state.answers[state.step])) return;
+    if (state.fromReveal) { state.fromReveal = false; state.mode = "reveal"; render(); toTop(); return; }
+    if (state.step < N - 1) state.step++;
+    else if (state.answers.every(isNum)) state.mode = "ready";
+    else state.step = state.answers.findIndex(function (x) { return !isNum(x); });
+    render();
+  }
+  function goBack() {
+    clearTimeout(advanceTimer);
+    if (state.fromReveal) { state.fromReveal = false; state.mode = "reveal"; render(); toTop(); return; }
+    if (state.mode === "ready") { state.mode = "quiz"; state.step = N - 1; }
+    else if (state.step > 0) state.step--;
+    render();
+  }
+  function toTop() { try { window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); } catch (e) { window.scrollTo(0, 0); } }
+
+  function renderReady(card) {
+    var box = document.createElement("div");
+    box.className = "ready";
+    box.innerHTML = "<h2>Você deu nota às 11 áreas.</h2><p>Veja o que as suas notas desenharam e o que isso diz sobre este momento.</p>";
+    var go = document.createElement("button");
+    go.type = "button"; go.className = "btn primary big"; go.id = "revelar"; go.textContent = "Revelar";
+    go.addEventListener("click", function () { state.mode = "reveal"; render(); toTop(); });
+    box.appendChild(go);
+    card.appendChild(box);
+  }
+
+  function editFromReveal(i) {
+    state.step = i; state.mode = "quiz"; state.fromReveal = true;
+    render();
+    toTop();
+  }
+
+  function renderReveal() {
+    var v = state.answers.slice();
+    var r = verdict(v);
+    var wrap = document.createElement("div");
+    wrap.className = "reveal";
+
+    var head = document.createElement("div");
+    head.className = "reveal-head rise";
+    head.innerHTML = '<span class="eyebrow">Mapa de Autoavaliação Sistêmica</span><h2>O que você desenhou é a sua roda da vida.</h2><p>Cada área é um raio da roda. A nota que você deu define até onde ele chega.</p>';
+    wrap.appendChild(head);
+
+    var grid = document.createElement("div");
+    grid.className = "reveal-grid";
+    var wheel = document.createElement("div");
+    wheel.className = "wheel";
+    wheel.appendChild(buildFigure("reveal"));
+    var pista = r.trava ? buildPista(v, r) : null;
+    if (pista) wheel.appendChild(pista.box);
+    grid.appendChild(wheel);
+
+    var side = document.createElement("div");
+    side.className = "side";
+
+    var vc = document.createElement("section");
+    vc.className = "verdict rise " + (r.trava ? "trava" : "gira");
+    vc.id = "veredito";
+    var nameMax = esc(PILLARS[r.maxI].name), nameMin = esc(PILLARS[r.minI].name);
+    var html = '<span class="ask">A sua roda gira?</span>';
+    html += '<p class="word">' + (r.trava ? "Trava." : "Gira.") + '</p>';
+    if (!r.trava) {
+      html += '<p>Todas as áreas ficaram em 5 ou mais, e entre a maior nota e a menor ' + (r.spread === 0 ? 'não há diferença' : (r.spread === 1 ? 'há 1 ponto' : 'há ' + r.spread + ' pontos')) + '. A roda está redonda e anda.</p>';
+      if (r.spread > 0) html += '<p>Para girar com mais força, comece por <b>' + nameMin + '</b> (nota ' + r.min + '), a sua área mais baixa.</p>';
+    } else if (r.low.length) {
+      html += '<p>' + (r.low.length === 1 ? 'Uma área ficou' : r.low.length + ' áreas ficaram') + ' em 4 ou menos. Quando um raio é curto, a roda não rola: dá um tranco a cada volta até parar.</p>';
+      if (r.spread >= 5) html += '<p>Entre a sua maior nota (' + nameMax + ', ' + r.max + ') e a menor (' + nameMin + ', ' + r.min + ') são ' + r.spread + ' pontos.</p>';
+    } else {
+      html += '<p>Nenhuma área ficou abaixo de 5, mas entre a maior nota (' + nameMax + ', ' + r.max + ') e a menor (' + nameMin + ', ' + r.min + ') são ' + r.spread + ' pontos. A roda fica torta e emperra no lado mais curto.</p>';
+    }
+    html += '<div class="stats"><span>Média<b>' + fmt(r.avg) + '</b></span><span>Maior<b>' + r.max + '</b></span><span>Menor<b>' + r.min + '</b></span></div>';
+    if (r.trava) {
+      html += '<p class="subhead">Onde a roda trava</p><div class="chips">' + r.travam.map(function (i) {
+        return '<button type="button" class="chip" data-i="' + i + '"><span class="n" style="background:' + colorOf(v[i]) + '">' + v[i] + '</span>' + esc(PILLARS[i].name) + '</button>';
+      }).join("") + '</div>';
+    }
+    html += '<p class="rule">A roda gira quando todas as notas ficam em 5 ou mais e a diferença entre a maior e a menor não passa de 4 pontos. Fora disso, ela trava.</p>';
+    vc.innerHTML = html;
+    vc.querySelectorAll(".chip").forEach(function (c) { c.addEventListener("click", function () { editFromReveal(+c.getAttribute("data-i")); }); });
+    side.appendChild(vc);
+
+    var areas = document.createElement("section");
+    areas.className = "areas";
+    areas.innerHTML = "<h3>As 11 áreas</h3><ol></ol><p class='tip'>Toque numa área para mudar a nota.</p>";
+    var ol = areas.querySelector("ol");
+    PILLARS.forEach(function (p, i) {
+      var li = document.createElement("li");
+      li.innerHTML = '<button type="button" id="area-' + i + '"><span></span><span class="track"><i style="width:' + (v[i] * 10) + '%;background:' + colorOf(v[i]) + '"></i></span><span class="val">' + v[i] + '</span></button>';
+      li.querySelector("span").textContent = p.name;
+      li.querySelector("button").addEventListener("click", function () { editFromReveal(i); });
+      ol.appendChild(li);
+    });
+    side.appendChild(areas);
+
+    var actions = document.createElement("div");
+    actions.className = "actions";
+    var adj = document.createElement("button");
+    adj.type = "button"; adj.className = "btn"; adj.id = "ajustar"; adj.textContent = "Ajustar notas";
+    adj.addEventListener("click", function () { state.mode = "quiz"; state.step = 0; state.fromReveal = false; render(); toTop(); });
+    var redo = document.createElement("button");
+    redo.type = "button"; redo.className = "btn"; redo.id = "recomecar"; redo.textContent = "Começar de novo";
+    redo.addEventListener("click", function () {
+      state.answers = new Array(N).fill(null); state.step = 0; state.mode = "quiz"; state.fromReveal = false;
+      fig.shown = new Array(N).fill(null); render(); toTop();
+    });
+    actions.appendChild(adj); actions.appendChild(redo);
+    side.appendChild(actions);
+
+    grid.appendChild(side);
+    wrap.appendChild(grid);
+    app.appendChild(wrap);
+
+    fig.shown = v.slice();
+    paint(v);
+    if (pista) pista.play(900); else spinWheel(false);
+  }
+
+  // ---------- Pista: a roda que trava, andando no chão ----------
+  // A roda da pessoa (o mesmo contorno da figura) rola da esquerda para a direita sem escorregar.
+  // A altura do centro sai da geometria: é a distância até o ponto mais baixo do contorno girado,
+  // então cada raio curto vira um tranco. Ela para no lado da área que trava, balança e assenta.
+  function curveSamples(pts) {
+    var n = pts.length, out = [];
+    for (var i = 0; i < n; i++) {
+      var p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+      var c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+      var c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      for (var k = 0; k < 24; k++) {
+        var t = k / 24, u = 1 - t;
+        out.push([
+          u * u * u * p1[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * p2[0],
+          u * u * u * p1[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * p2[1]
+        ]);
+      }
+    }
+    return out;
+  }
+
+  function buildPista(v, r) {
+    var S = 0.42, W = 360, GROUND = 124, END_X = 232, H = 140;
+    var pts = points(v.map(radiusOf)), d = smoothPath(pts), samples = curveSamples(pts);
+    function lift(th) {
+      var c = Math.cos(th), sn = Math.sin(th), m = -1e9;
+      for (var i = 0; i < samples.length; i++) { var y = samples[i][0] * sn + samples[i][1] * c; if (y > m) m = y; }
+      return m * S + 1;
+    }
+    var focus = r.travam[0];
+    var aim = Math.PI - angleOf(focus), stop = aim, best = Infinity;
+    for (var k = -40; k <= 40; k++) {
+      var th = aim + k * STEP_ANGLE / 40, hh = lift(th);
+      if (hh < best) { best = hh; stop = th; }
+    }
+    // tabela de ângulo, altura e posição: de fora da tela, à esquerda, até um pouco depois da parada
+    var DT = 0.004, OVER = 0.2, back = [], dist = 0, th0 = stop;
+    while (dist < END_X + 70) { th0 -= DT; dist += lift(th0) * DT; }
+    var table = [], x = END_X - dist;
+    for (var th1 = th0; th1 <= stop + OVER + DT; th1 += DT) { var hv = lift(th1); table.push([th1, hv, x]); x += hv * DT; }
+    function at(th) {
+      var f = (th - th0) / DT, i = Math.max(0, Math.min(table.length - 2, Math.floor(f))), w = Math.max(0, Math.min(1, f - i));
+      var a = table[i], b = table[i + 1];
+      return { h: a[1] + (b[1] - a[1]) * w, x: a[2] + (b[2] - a[2]) * w };
+    }
+
+    var box = document.createElement("div");
+    box.className = "pista";
+    var svg = document.createElementNS(SVGNS, "svg");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "A sua roda rolando no chão e travando em " + PILLARS[focus].name);
+    var defs = el("defs", {}, svg);
+    var clip = el("clipPath", { id: "pistaClip" }, defs);
+    el("path", { d: d }, clip);
+    el("line", { class: "chao", x1: 0, y1: GROUND, x2: W, y2: GROUND }, svg);
+    for (var rx = 10; rx < W; rx += 22) el("line", { class: "risco", x1: rx, y1: GROUND + 1, x2: rx - 7, y2: GROUND + 8 }, svg);
+    var mover = el("g", {}, svg);
+    var turner = el("g", {}, mover);
+    var body = el("g", { transform: "scale(" + S + ")" }, turner);
+    var wedges = el("g", { "clip-path": "url(#pistaClip)" }, body);
+    for (var i = 0; i < N; i++) el("path", { d: sector(i, R + 30), fill: colorOf(v[i]), "fill-opacity": 0.9 }, wedges);
+    el("path", { class: "outline", d: d }, body);
+    seedPath(body, 1.05);
+    var cS = Math.cos(stop), sS = Math.sin(stop), top = 1e9;
+    for (var q = 0; q < samples.length; q++) { var yq = samples[q][0] * sS + samples[q][1] * cS; if (yq < top) top = yq; }
+    var marca = el("text", { class: "marca", x: at(stop).x.toFixed(1), y: (GROUND - at(stop).h + top * S - 10).toFixed(1), "text-anchor": "middle" }, svg);
+    marca.textContent = PILLARS[focus].name + " · " + v[focus];
+    box.appendChild(svg);
+
+    var foot = document.createElement("div");
+    foot.className = "pista-rodape";
+    var cap = document.createElement("p");
+    cap.className = "pista-cap";
+    var replay = document.createElement("button");
+    replay.type = "button"; replay.className = "replay"; replay.textContent = "Ver de novo";
+    foot.appendChild(cap); foot.appendChild(replay);
+    box.appendChild(foot);
+
+    var name = esc(PILLARS[focus].name);
+    var CAP_MOVE = "A sua roda, no chão.";
+    var CAP_STOP = "<b>Travou em " + name + ".</b> O lado mais curto desce e a roda para ali.";
+    function place(th) {
+      var p = at(th);
+      mover.setAttribute("transform", "translate(" + p.x.toFixed(2) + " " + (GROUND - p.h).toFixed(2) + ")");
+      turner.setAttribute("transform", "rotate(" + (th * 180 / Math.PI).toFixed(2) + ")");
+    }
+    function done() { marca.classList.add("on"); cap.innerHTML = CAP_STOP; replay.hidden = false; }
+    var raf = 0;
+    function play(delay) {
+      cancelAnimationFrame(raf);
+      if (reduce) { place(stop); done(); return; }
+      marca.classList.remove("on"); cap.textContent = CAP_MOVE; replay.hidden = true;
+      place(th0);
+      var T1 = 3200, T2 = 1700, t0 = performance.now() + (delay || 0);
+      function frame(now) {
+        if (!box.isConnected) return;
+        var t = now - t0, th;
+        if (t < 0) th = th0;
+        else if (t < T1) { var k = t / T1; th = th0 + (stop + OVER - th0) * (1 - (1 - k) * (1 - k)); }
+        else { var s = Math.min(1, (t - T1) / T2) * T2 / 1000; th = stop + OVER * Math.exp(-2.4 * s) * Math.cos(2 * Math.PI * 1.3 * s); }
+        place(th);
+        if (t < T1 + T2) raf = requestAnimationFrame(frame); else { place(stop); done(); }
+      }
+      raf = requestAnimationFrame(frame);
+    }
+    replay.addEventListener("click", function () { play(0); });
+    return { box: box, play: play };
+  }
+
+  function spinWheel(trava) {
+    cancelAnimationFrame(fig.spinAnim);
+    var g = fig.spin;
+    if (reduce || !g) return;
+    // Gira: uma volta inteira, suave. Trava: começa a girar, emperra, balança e volta.
+    var keys = trava
+      ? [[0, 0], [0.38, 34], [0.46, 26], [0.53, 31], [0.6, 27], [0.66, 29], [1, 0]]
+      : [[0, 0], [1, 360]];
+    var dur = trava ? 2100 : 2400, t0 = performance.now() + 350;
+    function ease(k) { return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }
+    function at(k) {
+      for (var i = 1; i < keys.length; i++) {
+        if (k <= keys[i][0]) {
+          var a = keys[i - 1], b = keys[i];
+          return a[1] + (b[1] - a[1]) * ease((k - a[0]) / (b[0] - a[0]));
+        }
+      }
+      return keys[keys.length - 1][1];
+    }
+    function frame(now) {
+      var k = Math.max(0, Math.min(1, (now - t0) / dur));
+      g.setAttribute("transform", "rotate(" + at(k).toFixed(2) + ")");
+      if (k < 1) fig.spinAnim = requestAnimationFrame(frame); else g.removeAttribute("transform");
+    }
+    fig.spinAnim = requestAnimationFrame(frame);
+  }
+
+  document.addEventListener("keydown", function (ev) {
+    if (state.mode !== "quiz") return;
+    if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    if (/^[0-9]$/.test(ev.key)) choose(+ev.key);
+    else if (ev.key === "ArrowLeft") goBack();
+    else if (ev.key === "ArrowRight" && isNum(state.answers[state.step])) advance();
+  });
+
+  fig.shown = state.answers.slice();
+  render();
+})();
+</script>
