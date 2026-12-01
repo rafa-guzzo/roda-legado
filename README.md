@@ -2,7 +2,7 @@
 
 O mapa original é o `index.html` desta raiz. Ele é a fonte: para mudar o mapa, mude este arquivo.
 
-Desde 30/11/2026 o mapa está no ar em **https://www.dragloriarabello.com/roda-legado/** (quem digita `dragloriarabello.com/roda-legado/` chega lá). Quem publica é o repositório `rafa-guzzo/dragloriarabello-site` (Cloudflare Pages), que copia o `index.html` daqui, sem mudança, a cada publicação.
+Desde 30/11/2026 o mapa está no ar em **https://www.dragloriarabello.com/roda-legado/** (quem digita `dragloriarabello.com/roda-legado/` chega lá). Desde 01/12/2026 o mesmo mapa responde também em **https://www.dragloriarabello.com/mapadeautoavaliacaosistemica/**. Quem publica é o repositório `rafa-guzzo/dragloriarabello-site` (Cloudflare Pages), que copia o `index.html` daqui, sem mudança, a cada publicação.
 
 ## Como atualizar o mapa
 
