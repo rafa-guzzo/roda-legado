@@ -65,6 +65,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 
 /* Topo */
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 12px 10px; }
+.palestra { font-family: var(--font-display); font-size: 17px; line-height: 1.2; color: var(--ink); }
+.palestra i { color: var(--brand); white-space: nowrap; }
 .top-right { margin-left: auto; display: flex; align-items: center; gap: 4px; }
 .count { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .back {
@@ -224,6 +226,7 @@ footer { margin-top: 26px; color: var(--muted); font-size: 12px; }
 
 <div class="wrap">
   <header class="top">
+    <span class="palestra">O Advogado <i>Além do Processo</i></span>
     <span class="top-right">
       <button type="button" class="back" id="voltar" aria-label="Voltar" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <span class="count" id="count"></span>
