@@ -187,6 +187,11 @@ body:not(.started) .figure svg { width: min(36vw, 150px); width: min(36vw, 19svh
 
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
+/* Baixar PDF e compartilhar o resultado */
+.share { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.share .btn { width: 100%; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.share .btn svg { width: 18px; height: 18px; flex: none; }
+
 /* Figura */
 .lbl { font-family: var(--font-body); font-weight: 700; font-size: 19px; fill: var(--ink); cursor: pointer; }
 .lbl-n { font-family: var(--font-num); font-weight: 400; font-size: 24px; }
@@ -627,6 +632,14 @@ footer { margin-top: 26px; color: var(--muted); font-size: 12px; }
     vc.querySelectorAll(".chip").forEach(function (c) { c.addEventListener("click", function () { editFromReveal(+c.getAttribute("data-i")); }); });
     side.appendChild(vc);
 
+    var share = document.createElement("div");
+    share.className = "share";
+    share.innerHTML =
+      '<button type="button" class="btn primary" id="baixar-pdf" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m-4.5-4.5L10 13l4.5-4.5M4 16.5h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Baixar PDF</button>' +
+      '<button type="button" class="btn" id="compartilhar" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 12.5V3M6.5 6.5 10 3l3.5 3.5M6 9.5H4.5v8h11v-8H14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Compartilhar</button>';
+    side.appendChild(share);
+    prepareShare(v, r, share);
+
     var areas = document.createElement("section");
     areas.className = "areas";
     areas.innerHTML = "<h3>As 11 áreas</h3><ol></ol><p class='tip'>Toque numa área para mudar a nota.</p>";
@@ -661,6 +674,209 @@ footer { margin-top: 26px; color: var(--muted); font-size: 12px; }
     fig.shown = v.slice();
     paint(v);
     if (pista) pista.play(900); else spinWheel(false);
+  }
+
+  // ---------- Resultado para guardar e enviar ----------
+  // A roda e o veredito desenhados num cartão do tamanho de uma folha A4 (1080 × 1528).
+  // O cartão sai como imagem (para compartilhar) e como PDF de uma página (para baixar).
+  // Tudo é feito no próprio aparelho; nada é enviado a lugar nenhum.
+  var MAPA_URL = "https://www.dragloriarabello.com/roda-legado/";
+  var HEX = ["#5A5650", "#676053", "#736956", "#807258", "#8D7C5B", "#9A865E", "#A68F61", "#B39864", "#C0A266", "#CCAC69", "#D9B56C"];
+  var C_INK = "#F3EFE6", C_GOLD = "#C9A35E", C_MUTED = "#A8A49C";
+  var F_DISPLAY = 'Georgia, "Times New Roman", serif';
+  var F_BODY = '"Century Gothic", "Didact Gothic", "Avenir Next", "Helvetica Neue", sans-serif';
+  var CARD_W = 1080, CARD_H = 1528;
+  function hexOf(v) { return HEX[Math.max(0, Math.min(10, Math.round(v)))]; }
+
+  function spaced(x, text, px, py, gap) {
+    // texto em caixa alta com espaço entre as letras, como os rótulos dourados da página
+    for (var i = 0; i < text.length; i++) { x.fillText(text[i], px, py); px += x.measureText(text[i]).width + gap; }
+  }
+
+  function drawCard(v, r) {
+    var c = document.createElement("canvas");
+    c.width = CARD_W; c.height = CARD_H;
+    var x = c.getContext("2d");
+    var M = 84;
+    x.fillStyle = "#000"; x.fillRect(0, 0, CARD_W, CARD_H);
+    x.textBaseline = "alphabetic"; x.textAlign = "left";
+
+    x.font = "44px " + F_DISPLAY; x.fillStyle = C_INK; x.fillText("O Advogado ", M, 122);
+    var w0 = x.measureText("O Advogado ").width;
+    x.font = "italic 44px " + F_DISPLAY; x.fillStyle = C_GOLD; x.fillText("Além do Processo", M + w0, 122);
+    x.font = "22px " + F_BODY; x.fillStyle = C_GOLD; spaced(x, "MAPA DE AUTOAVALIAÇÃO SISTÊMICA", M, 198, 5);
+    x.font = "64px " + F_DISPLAY; x.fillStyle = C_INK; x.fillText("A minha roda da vida", M, 270);
+
+    // a roda, com a mesma geometria da tela
+    var s = 1.85;
+    x.save();
+    x.translate(CARD_W / 2, 652);
+    x.scale(s, s);
+    function circle(cx, cy, rad) { x.beginPath(); x.arc(cx, cy, rad, 0, 2 * Math.PI); }
+    x.fillStyle = "#32312F"; circle(0, 0, R); x.fill();
+    x.strokeStyle = "rgba(168,164,156,.35)"; x.lineWidth = 1; circle(0, 0, radiusOf(5)); x.stroke();
+    for (var i = 0; i < N; i++) {
+      var a = angleOf(i);
+      x.strokeStyle = "rgba(168,164,156,.5)"; x.lineWidth = 1;
+      x.beginPath(); x.moveTo(0, 0); x.lineTo(R * Math.sin(a), -R * Math.cos(a)); x.stroke();
+      x.fillStyle = "rgba(168,164,156,.5)";
+      for (var t = 1; t <= 9; t++) { var rr = radiusOf(t); circle(rr * Math.sin(a), -rr * Math.cos(a), 1.6); x.fill(); }
+    }
+    x.strokeStyle = "rgba(243,239,230,.5)"; x.lineWidth = 1.6; circle(0, 0, R); x.stroke();
+    var pts = points(v.map(radiusOf));
+    var blob = new Path2D(smoothPath(pts));
+    x.save();
+    x.clip(blob);
+    x.globalAlpha = 0.9;
+    for (var k = 0; k < N; k++) { x.fillStyle = hexOf(v[k]); x.fill(new Path2D(sector(k, R + 30))); }
+    x.restore();
+    x.strokeStyle = "rgba(243,239,230,.85)"; x.lineWidth = 2; x.lineJoin = "round"; x.stroke(blob);
+    for (var m = 0; m < N; m++) {
+      circle(pts[m][0], pts[m][1], 7);
+      x.fillStyle = hexOf(v[m]); x.fill();
+      x.strokeStyle = "#121211"; x.lineWidth = 2.5; x.stroke();
+    }
+    x.fillStyle = "#000"; circle(0, 0, HUB); x.fill();
+    x.save(); x.scale(1.05, 1.05); x.fillStyle = C_GOLD; x.fill(new Path2D("M0 -8C4 -4 5 1 0 8C-5 1 -4 -4 0 -8Z")); x.restore();
+    for (var j = 0; j < N; j++) {
+      var ang = angleOf(j), sn = Math.sin(ang), co = Math.cos(ang), lr = R + 18;
+      var lx = lr * sn, ly = -lr * co;
+      x.textAlign = Math.abs(sn) < 0.2 ? "center" : (sn > 0 ? "left" : "right");
+      var dy = co < -0.3 ? 16 : (co > 0.3 ? -24 : -6);
+      x.font = "700 19px " + F_BODY; x.fillStyle = C_INK; x.fillText(PILLARS[j].name, lx, ly + dy);
+      x.font = "24px " + F_BODY; x.fillStyle = hexOf(v[j]); x.fillText(String(v[j]), lx, ly + dy + 23);
+    }
+    x.restore();
+
+    // o veredito
+    x.textAlign = "left";
+    x.font = "22px " + F_BODY; x.fillStyle = C_GOLD; spaced(x, "A SUA RODA GIRA?", M, 1072, 5);
+    x.font = (r.trava ? "" : "italic ") + "150px " + F_DISPLAY; x.fillStyle = r.trava ? C_INK : C_GOLD;
+    x.fillText(r.trava ? "Trava." : "Gira.", M - 4, 1200);
+    var sx = M;
+    [["Média", fmt(r.avg)], ["Maior", String(r.max)], ["Menor", String(r.min)]].forEach(function (st) {
+      x.font = "26px " + F_BODY; x.fillStyle = C_MUTED; x.fillText(st[0], sx, 1272);
+      sx += x.measureText(st[0]).width + 10;
+      x.font = "40px " + F_BODY; x.fillStyle = C_INK; x.fillText(st[1], sx, 1272);
+      sx += x.measureText(st[1]).width + 44;
+    });
+
+    var maxW = CARD_W - 2 * M;
+    if (r.trava) {
+      x.font = "22px " + F_BODY; x.fillStyle = C_GOLD; spaced(x, "ONDE A RODA TRAVA", M, 1340, 5);
+      // nomes com a nota, quebrando a linha quando não cabem; a letra diminui se passar de duas linhas
+      var size, lines;
+      for (size = 34; size >= 22; size -= 4) {
+        lines = [[]]; var lw = 0;
+        x.font = size + "px " + F_BODY;
+        r.travam.forEach(function (ti) {
+          var tw = x.measureText(PILLARS[ti].name + " " + v[ti]).width, gap = lines[lines.length - 1].length ? size : 0;
+          if (lw + gap + tw > maxW && lines[lines.length - 1].length) { lines.push([]); lw = 0; gap = 0; }
+          lines[lines.length - 1].push(ti); lw += gap + tw;
+        });
+        if (lines.length <= 2) break;
+      }
+      lines.forEach(function (ln, li) {
+        var px = M, py = 1392 + li * (size + 14);
+        ln.forEach(function (ti) {
+          x.font = size + "px " + F_BODY;
+          x.fillStyle = C_INK; x.fillText(PILLARS[ti].name + " ", px, py);
+          px += x.measureText(PILLARS[ti].name + " ").width;
+          x.fillStyle = hexOf(v[ti]); x.fillText(String(v[ti]), px, py);
+          px += x.measureText(String(v[ti])).width + size;
+        });
+      });
+    } else {
+      x.font = "30px " + F_BODY; x.fillStyle = C_MUTED;
+      var msg = r.spread > 0 ? "Para girar com mais força, comece por " + PILLARS[r.minI].name + " (nota " + r.min + ")." : "Todas as áreas com a mesma nota.";
+      var words = msg.split(" "), line = "", ly2 = 1352;
+      words.forEach(function (wd) {
+        var tryLine = line ? line + " " + wd : wd;
+        if (x.measureText(tryLine).width > maxW && line) { x.fillText(line, M, ly2); ly2 += 42; line = wd; } else line = tryLine;
+      });
+      x.fillText(line, M, ly2);
+    }
+
+    x.font = "22px " + F_BODY; x.fillStyle = C_MUTED;
+    x.fillText("Faça o seu em dragloriarabello.com/roda-legado", M, 1484);
+    return c;
+  }
+
+  function pdfBlob(jpg, w, h) {
+    // PDF de uma página com a imagem do cartão ocupando a folha toda (largura A4, 595 pt)
+    var PW = 595.28, PH = +(PW * h / w).toFixed(2);
+    var chunks = [], len = 0, offs = [];
+    function put(d) {
+      if (typeof d === "string") { var b = new Uint8Array(d.length); for (var i = 0; i < d.length; i++) b[i] = d.charCodeAt(i) & 255; d = b; }
+      chunks.push(d); len += d.length;
+    }
+    function obj(n, body) { offs[n] = len; put(n + " 0 obj\n" + body + "\nendobj\n"); }
+    put("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+    obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+    obj(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+    obj(3, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + PW + " " + PH + "] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>");
+    offs[4] = len;
+    put("4 0 obj\n<< /Type /XObject /Subtype /Image /Width " + w + " /Height " + h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpg.length + " >>\nstream\n");
+    put(jpg);
+    put("\nendstream\nendobj\n");
+    var cs = "q " + PW + " 0 0 " + PH + " 0 0 cm /Im0 Do Q";
+    obj(5, "<< /Length " + cs.length + " >>\nstream\n" + cs + "\nendstream");
+    var xref = len, tail = "xref\n0 6\n0000000000 65535 f \n";
+    for (var n = 1; n <= 5; n++) tail += ("0000000000" + offs[n]).slice(-10) + " 00000 n \n";
+    tail += "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF\n";
+    put(tail);
+    return new Blob(chunks, { type: "application/pdf" });
+  }
+
+  function shareText(v, r) {
+    var head = r.trava
+      ? "Minha roda da vida trava em " + r.travam.map(function (i) { return PILLARS[i].name + " (" + v[i] + ")"; }).join(", ") + "."
+      : "Minha roda da vida gira.";
+    return head + " Média " + fmt(r.avg) + ". Faça o seu mapa: " + MAPA_URL;
+  }
+
+  function saveBlob(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = name; a.rel = "noopener";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+  }
+
+  var shareGen = 0;
+  function prepareShare(v, r, box) {
+    // O cartão é feito assim que a roda aparece, para que o toque em Compartilhar abra o menu na hora
+    // (o Safari só abre o menu de compartilhar logo depois do toque).
+    var gen = ++shareGen, files = { png: null, pdf: null };
+    var pdfBtn = box.querySelector("#baixar-pdf"), shBtn = box.querySelector("#compartilhar");
+    var fonts = Promise.resolve();
+    try { if (document.fonts && document.fonts.load) fonts = Promise.all([document.fonts.load('24px "Didact Gothic"'), document.fonts.ready]); } catch (e) {}
+    fonts.catch(function () {}).then(function () {
+      if (gen !== shareGen) return;
+      var c = drawCard(v, r);
+      c.toBlob(function (png) { if (gen === shareGen && png) { files.png = png; shBtn.disabled = false; } }, "image/png");
+      c.toBlob(function (jpg) {
+        if (gen !== shareGen || !jpg) return;
+        var fr = new FileReader();
+        fr.onload = function () { if (gen === shareGen) { files.pdf = pdfBlob(new Uint8Array(fr.result), c.width, c.height); pdfBtn.disabled = false; } };
+        fr.readAsArrayBuffer(jpg);
+      }, "image/jpeg", 0.92);
+    });
+    pdfBtn.addEventListener("click", function () { if (files.pdf) saveBlob(files.pdf, "minha-roda-da-vida.pdf"); });
+    shBtn.addEventListener("click", function () {
+      var text = shareText(v, r), title = "Minha roda da vida";
+      var file = null;
+      try { if (files.png) file = new File([files.png], "minha-roda-da-vida.png", { type: "image/png" }); } catch (e) {}
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: title, text: text }).catch(function (err) {
+          if (err && err.name !== "AbortError") saveBlob(files.png, "minha-roda-da-vida.png");
+        });
+      } else if (navigator.share) {
+        navigator.share({ title: title, text: text }).catch(function () {});
+      } else {
+        window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
+      }
+    });
   }
 
   // ---------- Pista: a roda que trava, andando no chão ----------
